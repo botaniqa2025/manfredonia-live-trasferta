@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin 2 Trasferta - Cartella Stampa / Match Center</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: #0f172a; color: #f8fafc; padding: 12px; padding-bottom: 85px; }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  
+  .top-bar {
+    background: linear-gradient(135deg, #002244 0%, #005596 100%);
+    padding: 16px; border-radius: 14px; margin-bottom: 14px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    border: 1px solid #1e40af;
+  }
+  .top-bar h1 { font-size: 17px; font-weight: 900; }
+  .top-bar p { font-size: 12px; color: #bae6fd; margin-top: 2px; }
+
+  .card { background: #1e293b; border-radius: 12px; padding: 14px; margin-bottom: 14px; border: 1px solid #334155; }
+  .card-title { font-size: 13px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: #38bdf8; margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; }
+  .sub-sec-title { font-size: 11.5px; font-weight: 900; color: #93c5fd; text-transform: uppercase; letter-spacing: 0.5px; margin: 14px 0 8px; padding-bottom: 4px; border-bottom: 1px solid #334155; }
+
+  label { display: block; font-size: 11px; font-weight: 700; color: #94a3b8; margin-bottom: 4px; }
+  input[type="text"], input[type="password"], textarea, select {
+    width: 100%; background: #0f172a; border: 1px solid #334155; color: #fff;
+    padding: 7px 9px; border-radius: 8px; font-size: 12.5px; outline: none;
+  }
+  input:focus, textarea:focus, select:focus { border-color: #38bdf8; }
+  textarea { min-height: 140px; resize: vertical; font-family: monospace; font-size: 12px; }
+
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  @media (max-width: 640px) { .grid-2 { grid-template-columns: 1fr; } .grid-4 { grid-template-columns: repeat(2, 1fr); } }
+
+  .team-box-edit { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 10px; }
+  .team-box-head { font-size: 11px; font-weight: 900; color: #38bdf8; margin-bottom: 8px; text-transform: uppercase; }
+
+  .btn {
+    border: none; border-radius: 8px; padding: 9px 14px; font-size: 12.5px; font-weight: 800;
+    cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: 0.2s;
+  }
+  .btn-primary { background: #0284c7; color: #fff; }
+  .btn-primary:hover { background: #0369a1; }
+  .btn-success { background: #16a34a; color: #fff; }
+  .btn-success:hover { background: #15803d; }
+  .btn-danger { background: #dc2626; color: #fff; padding: 6px 10px; font-size: 11px; }
+  .btn-ghost { background: #334155; color: #e2e8f0; font-size: 11.5px; padding: 6px 10px; }
+
+  .file-drop {
+    border: 2px dashed #475569; border-radius: 10px; padding: 12px; text-align: center;
+    background: #0f172a; cursor: pointer; transition: 0.2s;
+  }
+  .file-drop:hover { border-color: #38bdf8; }
+  .file-drop input { display: none; }
+
+  .item-row {
+    display: flex; gap: 6px; align-items: center; background: #0f172a;
+    padding: 7px; border-radius: 8px; margin-bottom: 6px; border: 1px solid #334155;
+  }
+  .w-num { width: 48px !important; text-align: center; font-weight: 800; flex-shrink: 0; }
+  .w-role { width: 85px !important; flex-shrink: 0; }
+  .w-gol { width: 62px !important; text-align: center; font-weight: 800; }
+
+  .under-chk-wrap {
+    display: inline-flex; align-items: center; gap: 4px; background: #1e293b;
+    border: 1px solid #334155; padding: 5px 7px; border-radius: 7px;
+    font-size: 10.5px; font-weight: 800; color: #4ade80; cursor: pointer;
+    margin: 0; flex-shrink: 0; user-select: none;
+  }
+  .under-chk-wrap input { width: 14px; height: 14px; accent-color: #16a34a; cursor: pointer; }
+
+  .save-bar {
+    position: fixed; bottom: 0; left: 0; right: 0; background: #0f172a;
+    border-top: 1px solid #334155; padding: 10px 16px; display: flex;
+    justify-content: space-between; align-items: center; z-index: 99;
+  }
+  .status-msg { font-size: 12px; font-weight: 700; color: #38bdf8; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="top-bar">
+    <div>
+      <h1>📋 ADMIN 2 TRASFERTA — CARTELLA STAMPA / MATCH CENTER</h1>
+      <p>Confronto schematico, Marcatori e Rose Squadre</p>
+    </div>
+    <button class="btn btn-ghost" onclick="loadFromGist()">🔄 Ricarica dati online</button>
+  </div>
+
+  <!-- CONFIGURAZIONE GITHUB -->
+  <div class="card">
+    <div class="card-title">🔑 Connessione GitHub Gist (Trasferta)</div>
+    <div class="grid-2">
+      <div>
+        <label>GitHub Token</label>
+        <input type="password" id="ghToken" placeholder="ghp_..." onchange="saveLocalConfig()">
+      </div>
+      <div>
+        <label>Gist ID Trasferta</label>
+        <input type="text" id="gistId" value="dd15d972262ecba5e4473c14aafd3e46" onchange="saveLocalConfig()">
+      </div>
+    </div>
+  </div>
+
+  <!-- IMPORTAZIONE RAPIDA -->
+  <div class="card">
+    <div class="card-title">⚡ 1. Importa Blocco Note & Excel Rose</div>
+    <div class="grid-2" style="margin-bottom: 10px;">
+      <div>
+        <label>Squadra Casa (Avversario)</label>
+        <input type="text" id="teamCasa" value="SQUADRA CASA">
+      </div>
+      <div>
+        <label>Squadra Ospite (Manfredonia)</label>
+        <input type="text" id="teamOspite" value="MANFREDONIA">
+      </div>
+    </div>
+
+    <div style="margin-bottom: 12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+        <label style="margin:0;">Incolla il Blocco Note oppure carica .TXT</label>
+        <label class="btn btn-ghost" style="margin:0; cursor:pointer;">
+          📄 Carica .TXT
+          <input type="file" accept=".txt" style="display:none" onchange="handleTxtUpload(event)">
+        </label>
+      </div>
+      <textarea id="rawNotes" placeholder="Incolla qui le note (GENERALE, CASA VS TRASF, ULTIME 5 PARTITE, GOAL FATTI E SUBITI, MARCATORI, PRECEDENTE...)"></textarea>
+      <div style="margin-top:8px; display:flex; gap:8px;">
+        <button class="btn btn-primary" onclick="parseNotes()">⚙️ Estrai nei Campi Schematici</button>
+        <button class="btn btn-ghost" onclick="document.getElementById('rawNotes').value=''">Pulisci</button>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <label class="file-drop">
+        <strong>📊 Carica Excel Rosa CASA (.xlsx)</strong>
+        <input type="file" accept=".xlsx,.xls,.csv" onchange="handleExcelUpload(event, 'casa')">
+      </label>
+      <label class="file-drop">
+        <strong>📊 Carica Excel Rosa OSPITE (.xlsx)</strong>
+        <input type="file" accept=".xlsx,.xls,.csv" onchange="handleExcelUpload(event, 'ospite')">
+      </label>
+    </div>
+  </div>
+
+  <!-- MODIFICA SCHEMATICA -->
+  <div class="card">
+    <div class="card-title">📊 2. Dati Schematici (Modifica qualsiasi casella al volo)</div>
+
+    <div class="sub-sec-title">1. Classifica Generale</div>
+    <div class="grid-2">
+      <div class="team-box-edit">
+        <div class="team-box-head">CASA</div>
+        <div class="grid-4">
+          <div><label>Posizione</label><input type="text" id="gen_c_pos" placeholder="3^"></div>
+          <div><label>Punti</label><input type="text" id="gen_c_pt" placeholder="23"></div>
+          <div><label>V - N - P</label><input type="text" id="gen_c_vnp" placeholder="7V 2N 4P"></div>
+          <div><label>GF - GS</label><input type="text" id="gen_c_gfgs" placeholder="22 - 14"></div>
+        </div>
+      </div>
+      <div class="team-box-edit">
+        <div class="team-box-head">OSPITE</div>
+        <div class="grid-4">
+          <div><label>Posizione</label><input type="text" id="gen_o_pos" placeholder="7^"></div>
+          <div><label>Punti</label><input type="text" id="gen_o_pt" placeholder="21"></div>
+          <div><label>V - N - P</label><input type="text" id="gen_o_vnp" placeholder="6V 3N 4P"></div>
+          <div><label>GF - GS</label><input type="text" id="gen_o_gfgs" placeholder="19 - 17"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sub-sec-title">2. Rendimento Casa (Casa) vs Trasferta (Ospite)</div>
+    <div class="grid-2">
+      <div class="team-box-edit">
+        <div class="team-box-head">CASA (IN CASA)</div>
+        <div class="grid-4">
+          <div><label>Punti</label><input type="text" id="ct_c_pt" placeholder="13"></div>
+          <div><label>V - N - P</label><input type="text" id="ct_c_vnp" placeholder="4V 1N 1P"></div>
+          <div><label>GF - GS</label><input type="text" id="ct_c_gfgs" placeholder="12 - 6"></div>
+          <div><label>Gare</label><input type="text" id="ct_c_gare" placeholder="6"></div>
+        </div>
+      </div>
+      <div class="team-box-edit">
+        <div class="team-box-head">OSPITE (IN TRASFERTA)</div>
+        <div class="grid-4">
+          <div><label>Punti</label><input type="text" id="ct_o_pt" placeholder="10"></div>
+          <div><label>V - N - P</label><input type="text" id="ct_o_vnp" placeholder="3V 1N 2P"></div>
+          <div><label>GF - GS</label><input type="text" id="ct_o_gfgs" placeholder="11 - 8"></div>
+          <div><label>Gare</label><input type="text" id="ct_o_gare" placeholder="6"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sub-sec-title">3. Ultime 5 Partite (Generale)</div>
+    <div class="grid-2">
+      <div class="team-box-edit">
+        <div class="team-box-head">CASA</div>
+        <div class="grid-4" style="grid-template-columns: repeat(3, 1fr);">
+          <div><label>Punti</label><input type="text" id="u5_c_pt" placeholder="7"></div>
+          <div><label>V - N - P</label><input type="text" id="u5_c_vnp" placeholder="2V 1N 2P"></div>
+          <div><label>GF - GS</label><input type="text" id="u5_c_gfgs" placeholder="7 - 8"></div>
+        </div>
+      </div>
+      <div class="team-box-edit">
+        <div class="team-box-head">OSPITE</div>
+        <div class="grid-4" style="grid-template-columns: repeat(3, 1fr);">
+          <div><label>Punti</label><input type="text" id="u5_o_pt" placeholder="5"></div>
+          <div><label>V - N - P</label><input type="text" id="u5_o_vnp" placeholder="1V 2N 2P"></div>
+          <div><label>GF - GS</label><input type="text" id="u5_o_gfgs" placeholder="6 - 7"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sub-sec-title">4. Ultime 5 in Casa vs Ultime 5 in Trasferta</div>
+    <div class="grid-2">
+      <div class="team-box-edit">
+        <div class="team-box-head">CASA (ULTIME 5 IN CASA)</div>
+        <div class="grid-4" style="grid-template-columns: repeat(3, 1fr);">
+          <div><label>Punti</label><input type="text" id="u5ct_c_pt" placeholder="12"></div>
+          <div><label>V - N - P</label><input type="text" id="u5ct_c_vnp" placeholder="4V 0N 1P"></div>
+          <div><label>GF - GS</label><input type="text" id="u5ct_c_gfgs" placeholder="10 - 4"></div>
+        </div>
+      </div>
+      <div class="team-box-edit">
+        <div class="team-box-head">OSPITE (ULTIME 5 TRASFERTA)</div>
+        <div class="grid-4" style="grid-template-columns: repeat(3, 1fr);">
+          <div><label>Punti</label><input type="text" id="u5ct_o_pt" placeholder="10"></div>
+          <div><label>V - N - P</label><input type="text" id="u5ct_o_vnp" placeholder="3V 1N 1P"></div>
+          <div><label>GF - GS</label><input type="text" id="u5ct_o_gfgs" placeholder="8 - 4"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sub-sec-title">5. Ranking Attacco e Difesa (Posizioni nel Girone)</div>
+    <div class="grid-2">
+      <div class="team-box-edit">
+        <div class="team-box-head">CASA</div>
+        <div class="grid-2" style="margin-bottom:6px;">
+          <div><label>Attacco Generale</label><input type="text" id="rk_c_att_gen" placeholder="4^ (22 GF)"></div>
+          <div><label>Difesa Generale</label><input type="text" id="rk_c_dif_gen" placeholder="4^ (14 GS)"></div>
+        </div>
+        <div class="grid-2">
+          <div><label>Attacco in Casa</label><input type="text" id="rk_c_att_spec" placeholder="6^ (12 GF)"></div>
+          <div><label>Difesa in Casa</label><input type="text" id="rk_c_dif_spec" placeholder="5^ (6 GS)"></div>
+        </div>
+      </div>
+      <div class="team-box-edit">
+        <div class="team-box-head">OSPITE</div>
+        <div class="grid-2" style="margin-bottom:6px;">
+          <div><label>Attacco Generale</label><input type="text" id="rk_o_att_gen" placeholder="7^ (19 GF)"></div>
+          <div><label>Difesa Generale</label><input type="text" id="rk_o_dif_gen" placeholder="7^ (17 GS)"></div>
+        </div>
+        <div class="grid-2">
+          <div><label>Attacco Trasferta</label><input type="text" id="rk_o_att_spec" placeholder="3^ (11 GF)"></div>
+          <div><label>Difesa Trasferta</label><input type="text" id="rk_o_dif_spec" placeholder="2^ (8 GS)"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sub-sec-title">6. Ultime Partite & Precedente</div>
+    <div class="grid-2" style="margin-bottom:8px;">
+      <div>
+        <label>Ultima Partita CASA (Generale)</label>
+        <input type="text" id="last_c_gen" placeholder="Es. MARTINA - BRINDISI 1-1">
+      </div>
+      <div>
+        <label>Ultima Partita OSPITE (Generale)</label>
+        <input type="text" id="last_o_gen" placeholder="Es. FRANCAVILLA-MANFREDONIA 2-3">
+      </div>
+    </div>
+    <div class="grid-2" style="margin-bottom:8px;">
+      <div>
+        <label>Ultima in CASA (Casa)</label>
+        <input type="text" id="last_c_spec" placeholder="Es. MARTINA - PALMESE 2-0">
+      </div>
+      <div>
+        <label>Ultima in TRASFERTA (Ospite)</label>
+        <input type="text" id="last_o_spec" placeholder="Es. PALMESE - MANFREDONIA 1-4">
+      </div>
+    </div>
+    <div>
+      <label>Precedente Anno Scorso</label>
+      <input type="text" id="precedente" placeholder="Es. MARTINA - MANFREDONIA 0-1">
+    </div>
+  </div>
+
+  <!-- MARCATORI -->
+  <div class="card">
+    <div class="card-title">⚽ 3. Marcatori Squadre</div>
+    <div class="grid-2">
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <label style="margin:0;">Marcatori CASA</label>
+          <button class="btn btn-ghost" onclick="addScorer('casa')">+ Aggiungi</button>
+        </div>
+        <div id="scorersCasaList"></div>
+      </div>
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <label style="margin:0;">Marcatori OSPITE</label>
+          <button class="btn btn-ghost" onclick="addScorer('ospite')">+ Aggiungi</button>
+        </div>
+        <div id="scorersOspiteList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ROSE -->
+  <div class="card">
+    <div class="card-title">👕 4. Rose Squadre (Spunta "UNDER" per evidenziarli in Cartella Stampa)</div>
+    <div class="grid-2">
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <label style="margin:0;">Rosa CASA (<span id="countCasa">0</span>)</label>
+          <button class="btn btn-ghost" onclick="addPlayer('casa')">+ Giocatore</button>
+        </div>
+        <div id="rosterCasaList"></div>
+      </div>
+      <div>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+          <label style="margin:0;">Rosa OSPITE (<span id="countOspite">0</span>)</label>
+          <button class="btn btn-ghost" onclick="addPlayer('ospite')">+ Giocatore</button>
+        </div>
+        <div id="rosterOspiteList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="save-bar">
+  <span class="status-msg" id="statusMsg">Pronto</span>
+  <button class="btn btn-success" onclick="saveToGist()">💾 PUBBLICA CARTELLA STAMPA</button>
+</div>
+
+<script>
+  const STAT_FIELDS = [
+    'gen_c_pos','gen_c_pt','gen_c_vnp','gen_c_gfgs',
+    'gen_o_pos','gen_o_pt','gen_o_vnp','gen_o_gfgs',
+    'ct_c_pt','ct_c_vnp','ct_c_gfgs','ct_c_gare',
+    'ct_o_pt','ct_o_vnp','ct_o_gfgs','ct_o_gare',
+    'u5_c_pt','u5_c_vnp','u5_c_gfgs',
+    'u5_o_pt','u5_o_vnp','u5_o_gfgs',
+    'u5ct_c_pt','u5ct_c_vnp','u5ct_c_gfgs',
+    'u5ct_o_pt','u5ct_o_vnp','u5ct_o_gfgs',
+    'rk_c_att_gen','rk_c_dif_gen','rk_c_att_spec','rk_c_dif_spec',
+    'rk_o_att_gen','rk_o_dif_gen','rk_o_att_spec','rk_o_dif_spec',
+    'last_c_gen','last_o_gen','last_c_spec','last_o_spec','precedente'
+  ];
+
+  let mcData = {
+    teamCasa: "SQUADRA CASA",
+    teamOspite: "MANFREDONIA",
+    stats: {},
+    scorersCasa: [],
+    scorersOspite: [],
+    rosterCasa: [],
+    rosterOspite: []
+  };
+
+  function init() {
+    document.getElementById('ghToken').value = localStorage.getItem('mc_gh_token') || '';
+    const savedGist = localStorage.getItem('mc_gist_id_trasf');
+    if (savedGist) document.getElementById('gistId').value = savedGist;
+    loadFromGist();
+  }
+
+  function saveLocalConfig() {
+    localStorage.setItem('mc_gh_token', document.getElementById('ghToken').value.trim());
+    localStorage.setItem('mc_gist_id_trasf', document.getElementById('gistId').value.trim());
+  }
+
+  function setStatus(msg, isErr = false) {
+    const el = document.getElementById('statusMsg');
+    el.innerText = msg;
+    el.style.color = isErr ? '#f87171' : '#38bdf8';
+  }
+
+  function handleTxtUpload(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      document.getElementById('rawNotes').value = ev.target.result;
+      parseNotes();
+    };
+    reader.readAsText(file);
+  }
+
+  function extractLineTokens(line) {
+    const posMatch = line.match(/(\d+\s*[\^°])/);
+    const ptMatch = line.match(/(\d+)\s*PUNTI/i);
+    const vnpMatch = line.match(/(\d+\s*V\s*\d+\s*[NP]\s*\d+\s*P)/i);
+    const gfMatch = line.match(/(\d+)\s*GF/i);
+    const gsMatch = line.match(/(\d+)\s*GS/i);
+    const gareMatch = line.match(/SU\s*(\d+)\s*PARTITE/i);
+
+    return {
+      pos: posMatch ? posMatch[1].replace(/\s+/g, '') : '',
+      pt: ptMatch ? ptMatch[1] : '',
+      vnp: vnpMatch ? vnpMatch[1].replace(/\s+/g, ' ').toUpperCase() : '',
+      gfgs: (gfMatch && gsMatch) ? `${gfMatch[1]} - ${gsMatch[1]}` : '',
+      gare: gareMatch ? gareMatch[1] : ''
+    };
+  }
+
+  function extractRankingTokens(line) {
+    const attM = line.match(/(\d+\s*[\^°])[^0-9]*ATTACCO[^0-9]*(\d+)\s*GF/i);
+    const difM = line.match(/(\d+\s*[\^°])[^0-9]*DIFESA[^0-9]*(\d+)\s*GS/i);
+    return {
+      att: attM ? `${attM[1].replace(/\s+/g, '')} (${attM[2]} GF)` : '',
+      dif: difM ? `${difM[1].replace(/\s+/g, '')} (${difM[2]} GS)` : ''
+    };
+  }
+
+  function parseNotes() {
+    const text = document.getElementById('rawNotes').value;
+    if (!text.trim()) return setStatus("Incolla prima il testo delle note!", true);
+
+    const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    let section = '';
+    let subTeam = '';
+    let gfSide = '';
+    const scorersC = [];
+    const scorersO = [];
+
+    const casaName = document.getElementById('teamCasa').value.trim().toUpperCase() || 'CASA';
+    const ospiteName = document.getElementById('teamOspite').value.trim().toUpperCase() || 'MANFREDONIA';
+    const casaShort = casaName.slice(0, 3);
+    const ospiteShort = ospiteName.slice(0, 3);
+
+    const isCasaLine = l => l.toUpperCase().startsWith(casaName) || l.toUpperCase().startsWith(casaShort);
+    const isOspiteLine = l => l.toUpperCase().startsWith(ospiteName) || l.toUpperCase().startsWith(ospiteShort);
+
+    for (let i = 0; i < lines.length; i++) {
+      const l = lines[i];
+      const up = l.toUpperCase();
+
+      if (up === 'GENERALE') { section = 'GENERALE'; continue; }
+      if (up.startsWith('CASA VS TRASF')) { section = 'CASA_TRASF'; continue; }
+      if (up === 'ULTIME 5 PARTITE') { section = 'ULTIME_5'; continue; }
+      if (up.startsWith('ULTIME 5 IN CASA')) { section = 'ULTIME_5_CT'; continue; }
+      if (up.startsWith('GOAL FATTI')) { section = 'GOAL'; gfSide = ''; continue; }
+      if (up === 'ULTIME PARTITE') { section = 'ULTIME_PARTITE'; continue; }
+      if (up.startsWith('ULTIME PARTITE CASA')) { section = 'ULTIME_PARTITE_CT'; continue; }
+      if (up === 'MARCATORI') { section = 'MARCATORI'; subTeam = ''; continue; }
+      if (up.startsWith('PRECEDENTE')) { section = 'PRECEDENTE'; continue; }
+
+      if (section === 'GENERALE') {
+        const t = extractLineTokens(l);
+        if (isCasaLine(l)) {
+          document.getElementById('gen_c_pos').value = t.pos;
+          document.getElementById('gen_c_pt').value = t.pt;
+          document.getElementById('gen_c_vnp').value = t.vnp;
+          document.getElementById('gen_c_gfgs').value = t.gfgs;
+        } else if (isOspiteLine(l)) {
+          document.getElementById('gen_o_pos').value = t.pos;
+          document.getElementById('gen_o_pt').value = t.pt;
+          document.getElementById('gen_o_vnp').value = t.vnp;
+          document.getElementById('gen_o_gfgs').value = t.gfgs;
+        }
+      } else if (section === 'CASA_TRASF') {
+        const t = extractLineTokens(l);
+        if (isCasaLine(l)) {
+          document.getElementById('ct_c_pt').value = t.pt;
+          document.getElementById('ct_c_vnp').value = t.vnp;
+          document.getElementById('ct_c_gfgs').value = t.gfgs;
+          document.getElementById('ct_c_gare').value = t.gare;
+        } else if (isOspiteLine(l)) {
+          document.getElementById('ct_o_pt').value = t.pt;
+          document.getElementById('ct_o_vnp').value = t.vnp;
+          document.getElementById('ct_o_gfgs').value = t.gfgs;
+          document.getElementById('ct_o_gare').value = t.gare;
+        }
+      } else if (section === 'ULTIME_5') {
+        const t = extractLineTokens(l);
+        if (isCasaLine(l)) {
+          document.getElementById('u5_c_pt').value = t.pt;
+          document.getElementById('u5_c_vnp').value = t.vnp;
+          document.getElementById('u5_c_gfgs').value = t.gfgs;
+        } else if (isOspiteLine(l)) {
+          document.getElementById('u5_o_pt').value = t.pt;
+          document.getElementById('u5_o_vnp').value = t.vnp;
+          document.getElementById('u5_o_gfgs').value = t.gfgs;
+        }
+      } else if (section === 'ULTIME_5_CT') {
+        const t = extractLineTokens(l);
+        if (isCasaLine(l)) {
+          document.getElementById('u5ct_c_pt').value = t.pt;
+          document.getElementById('u5ct_c_vnp').value = t.vnp;
+          document.getElementById('u5ct_c_gfgs').value = t.gfgs;
+        } else if (isOspiteLine(l)) {
+          document.getElementById('u5ct_o_pt').value = t.pt;
+          document.getElementById('u5ct_o_vnp').value = t.vnp;
+          document.getElementById('u5ct_o_gfgs').value = t.gfgs;
+        }
+      } else if (section === 'GOAL') {
+        const rk = extractRankingTokens(l);
+        if (isCasaLine(l)) {
+          gfSide = 'casa';
+          document.getElementById('rk_c_att_gen').value = rk.att;
+          document.getElementById('rk_c_dif_gen').value = rk.dif;
+        } else if (isOspiteLine(l)) {
+          gfSide = 'ospite';
+          document.getElementById('rk_o_att_gen').value = rk.att;
+          document.getElementById('rk_o_dif_gen').value = rk.dif;
+        } else if (gfSide === 'casa') {
+          document.getElementById('rk_c_att_spec').value = rk.att;
+          document.getElementById('rk_c_dif_spec').value = rk.dif;
+        } else if (gfSide === 'ospite') {
+          document.getElementById('rk_o_att_spec').value = rk.att;
+          document.getElementById('rk_o_dif_spec').value = rk.dif;
+        }
+      } else if (section === 'ULTIME_PARTITE') {
+        if (up.includes(casaName) && !document.getElementById('last_c_gen').value) {
+          document.getElementById('last_c_gen').value = l;
+        } else if (up.includes(ospiteName)) {
+          document.getElementById('last_o_gen').value = l;
+        }
+      } else if (section === 'ULTIME_PARTITE_CT') {
+        if (up.includes(casaName) && !document.getElementById('last_c_spec').value) {
+          document.getElementById('last_c_spec').value = l;
+        } else if (up.includes(ospiteName)) {
+          document.getElementById('last_o_spec').value = l;
+        }
+      } else if (section === 'MARCATORI') {
+        if (up === casaName || up === casaShort) { subTeam = 'casa'; continue; }
+        if (up === ospiteName || up === ospiteShort) { subTeam = 'ospite'; continue; }
+        const match = l.match(/^(.*?)\s+(\d+)$/);
+        if (match) {
+          const item = { nome: match[1].trim(), gol: match[2].trim() };
+          if (subTeam === 'casa') scorersC.push(item);
+          if (subTeam === 'ospite') scorersO.push(item);
+        }
+      } else if (section === 'PRECEDENTE') {
+        document.getElementById('precedente').value = l;
+      }
+    }
+
+    if (scorersC.length) mcData.scorersCasa = scorersC;
+    if (scorersO.length) mcData.scorersOspite = scorersO;
+    renderScorers();
+    setStatus("✅ Dati estratti nelle caselle schematiche! Controlla e poi pubblica.");
+  }
+
+  function handleExcelUpload(e, side) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const data = new Uint8Array(ev.target.result);
+      const wb = XLSX.read(data, { type: 'array' });
+      const sheet = wb.Sheets[wb.SheetNames[0]];
+      const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+
+      let currentRole = 'PORTIERI';
+      const players = [];
+      const roleKeywords = ['PORTIERI', 'DIFENSORI', 'CENTROCAMPISTI', 'ATTACCANTI'];
+
+      rows.forEach(r => {
+        const cells = r.map(c => String(c ?? '').trim());
+        const joined = cells.join(' ').toUpperCase();
+
+        const foundRole = roleKeywords.find(rk => joined.includes(rk));
+        if (foundRole) {
+          currentRole = foundRole;
+          return;
+        }
+
+        const nameIdx = cells.findIndex(c => c.length >= 3 && /[a-zA-ZÀ-ÿ]/.test(c));
+        if (nameIdx === -1) return;
+
+        const nome = cells[nameIdx];
+        if (/^(NUMERO|MAGLIA|GIOCATORE|NOME|ANNO|N\.)$/i.test(nome)) return;
+
+        let num = '';
+        for (let i = 0; i < nameIdx; i++) {
+          if (/^\d{1,2}$/.test(cells[i])) { num = cells[i]; break; }
+        }
+
+        let isUnder = false;
+        for (let i = nameIdx + 1; i < cells.length; i++) {
+          const clean = cells[i].replace(/^'/, '');
+          if (/^\d{2,4}$/.test(clean)) {
+            const yr2 = parseInt(clean.slice(-2), 10);
+            if (yr2 >= 6 && yr2 <= 25) isUnder = true;
+            break;
+          }
+        }
+
+        players.push({ ruolo: currentRole, num, nome, under: isUnder });
+      });
+
+      if (side === 'casa') mcData.rosterCasa = players;
+      else mcData.rosterOspite = players;
+      renderRosters();
+      setStatus(`✅ Rosa ${side.toUpperCase()} caricata (${players.length} giocatori)`);
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  function renderScorers() {
+    ['casa', 'ospite'].forEach(side => {
+      const list = side === 'casa' ? mcData.scorersCasa : mcData.scorersOspite;
+      const el = document.getElementById(side === 'casa' ? 'scorersCasaList' : 'scorersOspiteList');
+      el.innerHTML = list.map((s, idx) => `
+        <div class="item-row">
+          <input type="text" value="${s.nome}" placeholder="Cognome Nome" onchange="mcData.${side === 'casa' ? 'scorersCasa' : 'scorersOspite'}[${idx}].nome = this.value">
+          <input type="text" class="w-gol" value="${s.gol}" placeholder="Gol" onchange="mcData.${side === 'casa' ? 'scorersCasa' : 'scorersOspite'}[${idx}].gol = this.value">
+          <button class="btn btn-danger" onclick="removeScorer('${side}', ${idx})">✕</button>
+        </div>
+      `).join('');
+    });
+  }
+
+  function addScorer(side) {
+    const arr = side === 'casa' ? mcData.scorersCasa : mcData.scorersOspite;
+    arr.push({ nome: '', gol: '1' });
+    renderScorers();
+  }
+
+  function removeScorer(side, idx) {
+    const arr = side === 'casa' ? mcData.scorersCasa : mcData.scorersOspite;
+    arr.splice(idx, 1);
+    renderScorers();
+  }
+
+  function renderRosters() {
+    ['casa', 'ospite'].forEach(side => {
+      const list = side === 'casa' ? mcData.rosterCasa : mcData.rosterOspite;
+      document.getElementById(side === 'casa' ? 'countCasa' : 'countOspite').innerText = list.length;
+      const el = document.getElementById(side === 'casa' ? 'rosterCasaList' : 'rosterOspiteList');
+      el.innerHTML = list.map((p, idx) => `
+        <div class="item-row">
+          <input type="text" class="w-num" value="${p.num || ''}" placeholder="#" title="Numero maglia" onchange="updatePlayer('${side}', ${idx}, 'num', this.value)">
+          <input type="text" value="${p.nome || ''}" placeholder="Cognome Nome" onchange="updatePlayer('${side}', ${idx}, 'nome', this.value)">
+          <label class="under-chk-wrap" title="Spunta se è Under">
+            <input type="checkbox" ${p.under ? 'checked' : ''} onchange="updatePlayerBool('${side}', ${idx}, 'under', this.checked)">
+            UNDER
+          </label>
+          <select class="w-role" onchange="updatePlayer('${side}', ${idx}, 'ruolo', this.value)">
+            <option value="PORTIERI" ${p.ruolo==='PORTIERI'?'selected':''}>POR</option>
+            <option value="DIFENSORI" ${p.ruolo==='DIFENSORI'?'selected':''}>DIF</option>
+            <option value="CENTROCAMPISTI" ${p.ruolo==='CENTROCAMPISTI'?'selected':''}>CEN</option>
+            <option value="ATTACCANTI" ${p.ruolo==='ATTACCANTI'?'selected':''}>ATT</option>
+          </select>
+          <button class="btn btn-danger" onclick="removePlayer('${side}', ${idx})">✕</button>
+        </div>
+      `).join('');
+    });
+  }
+
+  function updatePlayer(side, idx, field, val) {
+    const arr = side === 'casa' ? mcData.rosterCasa : mcData.rosterOspite;
+    arr[idx][field] = val.trim();
+  }
+
+  function updatePlayerBool(side, idx, field, val) {
+    const arr = side === 'casa' ? mcData.rosterCasa : mcData.rosterOspite;
+    arr[idx][field] = !!val;
+  }
+
+  function addPlayer(side) {
+    const arr = side === 'casa' ? mcData.rosterCasa : mcData.rosterOspite;
+    arr.unshift({ ruolo: 'PORTIERI', num: '', nome: '', under: false });
+    renderRosters();
+  }
+
+  function removePlayer(side, idx) {
+    const arr = side === 'casa' ? mcData.rosterCasa : mcData.rosterOspite;
+    arr.splice(idx, 1);
+    renderRosters();
+  }
+
+  function collectFormToData() {
+    mcData.teamCasa = document.getElementById('teamCasa').value.trim() || 'CASA';
+    mcData.teamOspite = document.getElementById('teamOspite').value.trim() || 'MANFREDONIA';
+    mcData.stats = {};
+    STAT_FIELDS.forEach(k => {
+      const el = document.getElementById(k);
+      mcData.stats[k] = el ? el.value.trim() : '';
+    });
+  }
+
+  function populateFormFromData() {
+    document.getElementById('teamCasa').value = mcData.teamCasa || 'CASA';
+    document.getElementById('teamOspite').value = mcData.teamOspite || 'MANFREDONIA';
+    const s = mcData.stats || {};
+    STAT_FIELDS.forEach(k => {
+      const el = document.getElementById(k);
+      if (el) el.value = s[k] || '';
+    });
+    renderScorers();
+    renderRosters();
+  }
+
+  async function loadFromGist() {
+    const gistId = document.getElementById('gistId').value.trim();
+    if (!gistId) return;
+    setStatus("Caricamento dati da Gist...");
+    try {
+      const res = await fetch(`https://api.github.com/gists/${gistId}?t=${Date.now()}`);
+      const gist = await res.json();
+      if (gist.files && gist.files['matchcenter.json']) {
+        mcData = JSON.parse(gist.files['matchcenter.json'].content);
+        populateFormFromData();
+        setStatus("✅ Dati Cartella Stampa caricati!");
+      } else {
+        setStatus("Nessun dato salvato ancora (pronto per la pubblicazione).");
+      }
+    } catch (e) {
+      setStatus("Errore caricamento Gist", true);
+    }
+  }
+
+  async function saveToGist() {
+    const token = document.getElementById('ghToken').value.trim();
+    const gistId = document.getElementById('gistId').value.trim();
+    if (!token || !gistId) return setStatus("⚠️ Inserisci prima il GitHub Token!", true);
+
+    collectFormToData();
+    setStatus("Salvataggio in corso...");
+    try {
+      const res = await fetch(`https://api.github.com/gists/${gistId}`, {
+        method: 'PATCH',
+        headers: {
+          'Authorization': `token ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          files: {
+            'matchcenter.json': {
+              content: JSON.stringify(mcData, null, 2)
+            }
+          }
+        })
+      });
+      if (!res.ok) throw new Error("Errore HTTP " + res.status);
+      setStatus("✅ PUBBLICATO! La Cartella Stampa Trasferta è aggiornata.");
+    } catch (e) {
+      setStatus("❌ Errore salvataggio: controlla il Token.", true);
+    }
+  }
+
+  init();
+</script>
+</body>
+</html>
