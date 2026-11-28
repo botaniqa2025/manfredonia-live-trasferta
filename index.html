@@ -14,7 +14,7 @@
       repeating-linear-gradient(-45deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 6px, transparent 6px, transparent 14px),
       linear-gradient(135deg, #002244 0%, #004c99 55%, #0077cc 100%);
     color: #fff;
-    padding: 18px 14px 16px;
+    padding: 18px 14px 14px;
     text-align: center;
     position: relative;
   }
@@ -72,6 +72,24 @@
   }
   .rec-tag { display: block; font-size: 10px; opacity: 0.9; margin-top: 4px; font-weight: 700; color: #bae6fd; }
 
+  .press-btn-wrap { margin-top: 12px; display: flex; justify-content: center; }
+  .press-btn {
+    background: rgba(255,255,255,0.16);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,0.35);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    backdrop-filter: blur(4px);
+    transition: 0.2s;
+  }
+  .press-btn:hover { background: rgba(255,255,255,0.28); transform: translateY(-1px); }
+
   .tabs { display: flex; border-bottom: 1px solid #e2e8f0; background: #fff; overflow-x: auto; }
   .tab-btn { flex: 1; padding: 12px 6px; border: none; background: none; font-size: 12px; font-weight: 800; color: #64748b; cursor: pointer; border-bottom: 3px solid transparent; transition: 0.2s; white-space: nowrap; }
   .tab-btn.active { color: #005596; border-bottom-color: #005596; }
@@ -111,7 +129,13 @@
     font-size: 9.5px; font-weight: 900; padding: 1px 4px;
     border-radius: 4px; margin: 0 3px; vertical-align: middle;
   }
-  .p-badge { font-size: 11px; font-weight: 700; color: #475569; white-space: nowrap; }
+  .inline-ev-icon {
+    display: inline-block;
+    font-size: 11.5px;
+    margin: 0 3px;
+    vertical-align: middle;
+  }
+  .p-badge { font-size: 11px; font-weight: 700; color: #475569; white-space: nowrap; flex-shrink: 0; }
   .coaches-box { display: flex; justify-content: space-between; padding: 8px 6px; background: #f8fafc; border-radius: 8px; font-size: 12.5px; font-weight: 700; color: #1e293b; margin-top: 6px; }
   .ref-box { background: #f8fafc; border-radius: 8px; padding: 8px 10px; margin-top: 6px; font-size: 12px; color: #334155; display: flex; flex-direction: column; gap: 5px; }
   .ref-row { display: flex; justify-content: space-between; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px; }
@@ -135,6 +159,126 @@
   .comm-note { padding: 12px 4px; border-bottom: 1px solid #e2e8f0; font-size: 13px; line-height: 1.48; color: #334155; }
   .comm-note:last-child { border-bottom: none; }
   .comm-note.saliente { font-weight: 700; color: #0f172a; }
+
+  /* MODALE CARTELLA STAMPA SCHEMATICO */
+  .mc-overlay {
+    display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.75);
+    z-index: 999; padding: 8px; overflow-y: auto; backdrop-filter: blur(3px);
+  }
+  .mc-overlay.open { display: flex; justify-content: center; align-items: flex-start; }
+  .mc-modal {
+    width: 100%; max-width: 600px; background: #fff; border-radius: 16px;
+    overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.35); margin: 8px auto;
+  }
+  .mc-head {
+    background: linear-gradient(135deg, #002244 0%, #005596 100%);
+    color: #fff; padding: 13px 16px; display: flex; justify-content: space-between; align-items: center;
+  }
+  .mc-head h2 { font-size: 13px; font-weight: 900; letter-spacing: 0.2px; }
+  .mc-close {
+    background: rgba(255,255,255,0.2); border: none; color: #fff; width: 28px; height: 28px;
+    border-radius: 50%; font-size: 15px; font-weight: 800; cursor: pointer; flex-shrink: 0;
+  }
+  .mc-tabs { display: flex; background: #f1f5f9; border-bottom: 1px solid #e2e8f0; }
+  .mc-tab-btn {
+    flex: 1; padding: 11px 4px; border: none; background: none; font-size: 11px;
+    font-weight: 800; color: #64748b; cursor: pointer; border-bottom: 3px solid transparent;
+  }
+  .mc-tab-btn.active { color: #005596; background: #fff; border-bottom-color: #005596; }
+  .mc-body { padding: 12px; max-height: 78vh; overflow-y: auto; }
+  .mc-sec { display: none; }
+  .mc-sec.active { display: block; }
+
+  .h2h-banner {
+    display: flex; justify-content: space-between; align-items: center;
+    background: #0f172a; color: #fff; padding: 10px 12px; border-radius: 10px;
+    margin-bottom: 10px; font-size: 12px; font-weight: 900; letter-spacing: 0.4px;
+  }
+  .h2h-team { display: flex; align-items: center; gap: 7px; }
+  .h2h-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+  .cmp-card {
+    background: #fff; border: 1px solid #e2e8f0; border-radius: 10px;
+    overflow: hidden; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+  }
+  .cmp-header {
+    background: #f1f5f9; padding: 6px 10px; font-size: 10.5px; font-weight: 900;
+    text-transform: uppercase; letter-spacing: 0.5px; color: #334155; text-align: center;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .cmp-row {
+    display: grid; grid-template-columns: 1fr 1.15fr 1fr; align-items: center;
+    padding: 8px 10px; border-bottom: 1px solid #f1f5f9; font-size: 12.5px;
+  }
+  .cmp-row:last-child { border-bottom: none; }
+  .cmp-val-left { font-weight: 900; font-size: 13px; text-align: left; }
+  .cmp-label { text-align: center; font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; }
+  .cmp-val-right { font-weight: 900; font-size: 13px; text-align: right; }
+
+  .last-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px; }
+  .last-pill {
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px;
+    padding: 7px 8px; font-size: 11.5px; line-height: 1.35;
+  }
+  .last-pill-lbl { font-size: 9.5px; font-weight: 900; text-transform: uppercase; color: #64748b; margin-bottom: 2px; }
+  .last-pill-val { font-weight: 800; color: #0f172a; }
+
+  .mc-prev-box {
+    background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px;
+    padding: 10px 12px; text-align: center; font-size: 12.5px; font-weight: 900; color: #1e3a8a;
+  }
+
+  .mc-box {
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px;
+    padding: 10px 12px; margin-bottom: 10px;
+  }
+  .mc-box-title {
+    font-size: 10.5px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.6px;
+    color: #005596; margin-bottom: 7px; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px;
+  }
+  .scorer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .scorer-row {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 12px; padding: 5px 0; border-bottom: 1px solid #e2e8f0;
+  }
+  .scorer-row:last-child { border-bottom: none; }
+  .scorer-gol {
+    background: #005596; color: #fff; font-weight: 900; font-size: 11px;
+    padding: 2px 7px; border-radius: 10px;
+  }
+
+  .roster-switch { display: flex; gap: 6px; margin: 10px 0; }
+  .r-sw-btn {
+    flex: 1; padding: 8px; border: 1px solid #cbd5e1; border-radius: 8px;
+    background: #f8fafc; font-size: 12px; font-weight: 800; color: #475569; cursor: pointer;
+  }
+  .r-sw-btn.active { background: #005596; color: #fff; border-color: #005596; }
+  .roster-item {
+    display: flex; align-items: center; gap: 8px; padding: 7px 6px;
+    border-bottom: 1px solid #f1f5f9; font-size: 12.5px;
+  }
+  .r-num {
+    min-width: 26px; height: 22px; border-radius: 5px; background: #005596; color: #fff;
+    font-size: 11px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .r-num.empty { background: #e2e8f0; color: #64748b; }
+  .r-name { flex: 1; font-weight: 700; color: #0f172a; }
+  .under-badge {
+    background: #dcfce7; color: #15803d; border: 1px solid #86efac;
+    font-size: 9.5px; font-weight: 900; padding: 2px 6px; border-radius: 4px; flex-shrink: 0;
+  }
+
+  .copy-distinta-btn {
+    width: 100%; padding: 12px; background: #005596; color: #fff; border: none;
+    border-radius: 10px; font-size: 13px; font-weight: 800; cursor: pointer; margin-bottom: 10px;
+  }
+  .copy-distinta-btn:hover { background: #003d6b; }
+
+  .tabellino-preview {
+    background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px;
+    font-size: 11.5px; color: #334155; white-space: pre-line; line-height: 1.45;
+    max-height: 260px; overflow-y: auto;
+  }
 
   .club-footer {
     background:
@@ -195,6 +339,9 @@
         <div class="team-name" id="nomeOspite">Manfredonia</div>
       </div>
     </div>
+    <div class="press-btn-wrap">
+      <button class="press-btn" onclick="openMatchCenter()">📊 Match Center, Cartella Stampa e Statistiche ▸</button>
+    </div>
   </div>
 
   <div class="tabs">
@@ -232,15 +379,58 @@
   </div>
 </div>
 
+<!-- MODALE CARTELLA STAMPA / MATCH CENTER -->
+<div class="mc-overlay" id="mcOverlay" onclick="if(event.target===this) closeMatchCenter()">
+  <div class="mc-modal">
+    <div class="mc-head">
+      <h2>📊 MATCH CENTER, CARTELLA STAMPA E STATISTICHE</h2>
+      <button class="mc-close" onclick="closeMatchCenter()">✕</button>
+    </div>
+    <div class="mc-tabs">
+      <button class="mc-tab-btn active" onclick="openMcTab('mcNum', this)">NUMERI & FORMA</button>
+      <button class="mc-tab-btn" onclick="openMcTab('mcRose', this)">ROSE SQUADRE E MARCATORI</button>
+      <button class="mc-tab-btn" onclick="openMcTab('mcStampa', this)">AREA STAMPA</button>
+    </div>
+    <div class="mc-body">
+      <div id="mcNum" class="mc-sec active"></div>
+      <div id="mcRose" class="mc-sec"></div>
+      <div id="mcStampa" class="mc-sec"></div>
+    </div>
+  </div>
+</div>
+
 <script>
-  const GIST_URL = "https://gist.githubusercontent.com/botaniqa2025/dd15d972262ecba5e4473c14aafd3e46/raw/match.json";
+  const GIST_ID = "dd15d972262ecba5e4473c14aafd3e46";
+  const GIST_URL = `https://gist.githubusercontent.com/botaniqa2025/${GIST_ID}/raw/match.json`;
+  const MC_URL = `https://gist.githubusercontent.com/botaniqa2025/${GIST_ID}/raw/matchcenter.json`;
+
   let currentData = null;
+  let mcData = null;
   let commFilter = 'all';
+  let activeRosterSide = 'ospite';
+  let savedRec1 = '';
+  let savedRec2 = '';
 
   function openTab(tabId, btn) {
     document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
     document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
     document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+  }
+
+  function openMatchCenter() {
+    document.getElementById('mcOverlay').classList.add('open');
+    loadMatchCenterData();
+  }
+
+  function closeMatchCenter() {
+    document.getElementById('mcOverlay').classList.remove('open');
+  }
+
+  function openMcTab(id, btn) {
+    document.querySelectorAll('.mc-sec').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.mc-tab-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
     btn.classList.add('active');
   }
 
@@ -284,11 +474,23 @@
       const bg = isGk ? kitNum : kitBg;
       const fg = isGk ? kitBg : kitNum;
 
+      const rawBadge = String(p.badge || '').trim();
+      const inlineMatches = rawBadge.match(/(⚽|🟨|🟥)+/g) || [];
+      const inlineIcons = inlineMatches.join('');
+      const subBadge = rawBadge.replace(/(⚽|🟨|🟥)/g, '').trim();
+
+      const inlineHtml = inlineIcons ? `<span class="inline-ev-icon">${inlineIcons}</span>` : '';
+      const capHtml = isCap ? `<span class="cap-badge">C</span>` : '';
+
+      const nameBlock = isOspite
+        ? `${inlineHtml}${capHtml}${cleanName}`
+        : `${cleanName}${capHtml}${inlineHtml}`;
+
       return `
         <div class="player-row ${isOspite ? 'ospite' : ''}">
           <span class="p-num" style="background:${bg};color:${fg};">${p.num}</span>
-          <span class="p-fullname">${isCap && isOspite ? `<span class="cap-badge">C</span>` : ''}${cleanName}${isCap && !isOspite ? `<span class="cap-badge">C</span>` : ''}</span>
-          ${p.badge ? `<span class="p-badge">${p.badge}</span>` : ''}
+          <span class="p-fullname">${nameBlock}</span>
+          ${subBadge ? `<span class="p-badge">${subBadge}</span>` : ''}
         </div>
       `;
     }).join('');
@@ -402,11 +604,351 @@
     }
   }
 
+  async function loadMatchCenterData() {
+    try {
+      const res = await fetch(MC_URL + "?t=" + Date.now());
+      mcData = await res.json();
+      renderMatchCenter();
+    } catch (e) {
+      document.getElementById('mcNum').innerHTML = `<div style="padding:20px;text-align:center;color:#64748b;font-size:13px;">Cartella stampa in aggiornamento...</div>`;
+    }
+  }
+
+  function makeCmpRow(leftVal, label, rightVal, colC, colO) {
+    if (!leftVal && !rightVal) return '';
+    return `
+      <div class="cmp-row">
+        <span class="cmp-val-left" style="color:${colC}">${leftVal || '-'}</span>
+        <span class="cmp-label">${label}</span>
+        <span class="cmp-val-right" style="color:${colO}">${rightVal || '-'}</span>
+      </div>
+    `;
+  }
+
+  function renderMatchCenter() {
+    if (!mcData) return;
+    const s = mcData.stats || {};
+    const cName = mcData.teamCasa || (currentData?.casa?.nome || 'CASA');
+    const oName = mcData.teamOspite || (currentData?.ospite?.nome || 'MANFREDONIA');
+    const colC = currentData?.casa?.colore || '#dc2626';
+    const colO = currentData?.ospite?.colore || '#005596';
+
+    const rGen = [
+      makeCmpRow(s.gen_c_pos, 'Posizione', s.gen_o_pos, colC, colO),
+      makeCmpRow(s.gen_c_pt, 'Punti', s.gen_o_pt, colC, colO),
+      makeCmpRow(s.gen_c_vnp, 'Bilancio (V-N-P)', s.gen_o_vnp, colC, colO),
+      makeCmpRow(s.gen_c_gfgs, 'Gol Fatti - Subiti', s.gen_o_gfgs, colC, colO)
+    ].join('');
+
+    const rCt = [
+      makeCmpRow(s.ct_c_pt, 'Punti', s.ct_o_pt, colC, colO),
+      makeCmpRow(s.ct_c_vnp, 'Bilancio (V-N-P)', s.ct_o_vnp, colC, colO),
+      makeCmpRow(s.ct_c_gfgs, 'Gol Fatti - Subiti', s.ct_o_gfgs, colC, colO),
+      makeCmpRow(s.ct_c_gare ? `${s.ct_c_gare} gare` : '', 'Partite Giocate', s.ct_o_gare ? `${s.ct_o_gare} gare` : '', colC, colO)
+    ].join('');
+
+    const rU5 = [
+      makeCmpRow(s.u5_c_pt, 'Punti', s.u5_o_pt, colC, colO),
+      makeCmpRow(s.u5_c_vnp, 'Bilancio (V-N-P)', s.u5_o_vnp, colC, colO),
+      makeCmpRow(s.u5_c_gfgs, 'Gol Fatti - Subiti', s.u5_o_gfgs, colC, colO)
+    ].join('');
+
+    const rU5Ct = [
+      makeCmpRow(s.u5ct_c_pt, 'Punti', s.u5ct_o_pt, colC, colO),
+      makeCmpRow(s.u5ct_c_vnp, 'Bilancio (V-N-P)', s.u5ct_o_vnp, colC, colO),
+      makeCmpRow(s.u5ct_c_gfgs, 'Gol Fatti - Subiti', s.u5ct_o_gfgs, colC, colO)
+    ].join('');
+
+    const rRk = [
+      makeCmpRow(s.rk_c_att_gen, 'Attacco Generale', s.rk_o_att_gen, colC, colO),
+      makeCmpRow(s.rk_c_dif_gen, 'Difesa Generale', s.rk_o_dif_gen, colC, colO),
+      makeCmpRow(s.rk_c_att_spec, 'Attacco Casa / Trasf.', s.rk_o_att_spec, colC, colO),
+      makeCmpRow(s.rk_c_dif_spec, 'Difesa Casa / Trasf.', s.rk_o_dif_spec, colC, colO)
+    ].join('');
+
+    const hasLast = s.last_c_gen || s.last_o_gen || s.last_c_spec || s.last_o_spec;
+
+    document.getElementById('mcNum').innerHTML = `
+      <div class="h2h-banner">
+        <div class="h2h-team"><span class="h2h-dot" style="background:${colC}"></span><span>${cName}</span></div>
+        <span style="font-size:10px;opacity:0.75;">VS</span>
+        <div class="h2h-team"><span>${oName}</span><span class="h2h-dot" style="background:${colO}"></span></div>
+      </div>
+
+      ${rGen ? `<div class="cmp-card"><div class="cmp-header">📊 Classifica Generale</div>${rGen}</div>` : ''}
+      ${rCt ? `<div class="cmp-card"><div class="cmp-header">🏟️ Rendimento in Casa vs in Trasferta</div>${rCt}</div>` : ''}
+      ${rU5 ? `<div class="cmp-card"><div class="cmp-header">🔥 Ultime 5 Partite (Generale)</div>${rU5}</div>` : ''}
+      ${rU5Ct ? `<div class="cmp-card"><div class="cmp-header">⚡ Ultime 5 in Casa vs Ultime 5 in Trasferta</div>${rU5Ct}</div>` : ''}
+      ${rRk ? `<div class="cmp-card"><div class="cmp-header">🥅 Ranking Attacco e Difesa nel Girone</div>${rRk}</div>` : ''}
+
+      ${hasLast ? `
+        <div class="cmp-card">
+          <div class="cmp-header">📅 Ultime Partite Disputate</div>
+          <div class="last-grid">
+            ${s.last_c_gen ? `<div class="last-pill"><div class="last-pill-lbl">Ultima ${cName}</div><div class="last-pill-val">${s.last_c_gen}</div></div>` : ''}
+            ${s.last_o_gen ? `<div class="last-pill"><div class="last-pill-lbl">Ultima ${oName}</div><div class="last-pill-val">${s.last_o_gen}</div></div>` : ''}
+            ${s.last_c_spec ? `<div class="last-pill"><div class="last-pill-lbl">Ultima in Casa</div><div class="last-pill-val">${s.last_c_spec}</div></div>` : ''}
+            ${s.last_o_spec ? `<div class="last-pill"><div class="last-pill-lbl">Ultima in Trasferta</div><div class="last-pill-val">${s.last_o_spec}</div></div>` : ''}
+          </div>
+        </div>
+      ` : ''}
+
+      ${s.precedente ? `<div class="mc-prev-box">🕰️ PRECEDENTE: ${s.precedente}</div>` : ''}
+    `;
+
+    const scC = mcData.scorersCasa || [];
+    const scO = mcData.scorersOspite || [];
+    const scorersHtml = (scC.length || scO.length) ? `
+      <div class="mc-box">
+        <div class="mc-box-title">⚽ Classifica Marcatori Squadre</div>
+        <div class="scorer-grid">
+          <div>
+            <div style="font-size:11px;font-weight:800;color:${colC};margin-bottom:4px;">${cName}</div>
+            ${scC.map(x => `<div class="scorer-row"><span>${x.nome}</span><span class="scorer-gol">${x.gol}</span></div>`).join('')}
+          </div>
+          <div>
+            <div style="font-size:11px;font-weight:800;color:${colO};margin-bottom:4px;">${oName}</div>
+            ${scO.map(x => `<div class="scorer-row"><span>${x.nome}</span><span class="scorer-gol">${x.gol}</span></div>`).join('')}
+          </div>
+        </div>
+      </div>
+    ` : '';
+
+    document.getElementById('mcRose').innerHTML = `
+      ${scorersHtml}
+      <div class="roster-switch">
+        <button class="r-sw-btn ${activeRosterSide==='casa'?'active':''}" onclick="switchRoster('casa')">Rosa ${cName}</button>
+        <button class="r-sw-btn ${activeRosterSide==='ospite'?'active':''}" onclick="switchRoster('ospite')">Rosa ${oName}</button>
+      </div>
+      <div id="mcRosterBox"></div>
+    `;
+    renderMcRosterList();
+
+    const tabPreview = buildTabellinoText();
+    document.getElementById('mcStampa').innerHTML = `
+      <div class="mc-box">
+        <div class="mc-box-title">🗞️ Tabellino Stampa Automatico</div>
+        <p style="font-size:12px;color:#475569;margin-bottom:10px;line-height:1.4;">
+          Nel pre-partita copia le formazioni pulite; durante o a fine gara aggiorna automaticamente sostituzioni (rimuovendo chi entra dalla panchina), reti, ammoniti, espulsi, recuperi e terna arbitrale.
+        </p>
+        <button class="copy-distinta-btn" id="btnCopyDist" onclick="copyDistinta()">📋 COPIA DISTINTA / TABELLINO</button>
+        <div class="tabellino-preview" id="tabellinoPreview">${tabPreview}</div>
+      </div>
+      <div class="mc-box">
+        <div class="mc-box-title">🔗 Canali Ufficiali Manfredonia Calcio 1932</div>
+        <div style="display:flex;flex-direction:column;gap:7px;font-size:12.5px;">
+          <a href="https://www.manfredoniacalcio1932.net" target="_blank" style="color:#005596;font-weight:700;text-decoration:none;">🌐 Sito Ufficiale — manfredoniacalcio1932.net</a>
+          <a href="https://whatsapp.com/channel/0029VajBpyKGk1FqU90IeV1I" target="_blank" style="color:#005596;font-weight:700;text-decoration:none;">💬 Canale WhatsApp Ufficiale</a>
+          <a href="https://www.instagram.com/manfredonia_calcio1932" target="_blank" style="color:#005596;font-weight:700;text-decoration:none;">📸 Instagram Ufficiale</a>
+        </div>
+      </div>
+    `;
+  }
+
+  function switchRoster(side) {
+    activeRosterSide = side;
+    renderMatchCenter();
+  }
+
+  function renderMcRosterList() {
+    const box = document.getElementById('mcRosterBox');
+    if (!box || !mcData) return;
+    const list = activeRosterSide === 'casa' ? (mcData.rosterCasa || []) : (mcData.rosterOspite || []);
+    const bgCol = activeRosterSide === 'casa' ? (currentData?.casa?.colore || '#dc2626') : (currentData?.ospite?.colore || '#005596');
+    const roles = ['PORTIERI', 'DIFENSORI', 'CENTROCAMPISTI', 'ATTACCANTI'];
+
+    if (!list.length) {
+      box.innerHTML = `<div style="text-align:center;padding:16px;color:#94a3b8;font-size:12px;">Rosa non ancora inserita</div>`;
+      return;
+    }
+
+    box.innerHTML = roles.map(role => {
+      const group = list.filter(p => (p.ruolo || '').toUpperCase() === role);
+      if (!group.length) return '';
+      return `
+        <div class="half-bar">${role}</div>
+        ${group.map(p => `
+          <div class="roster-item">
+            <span class="r-num ${p.num ? '' : 'empty'}" style="${p.num ? `background:${bgCol}` : ''}">${p.num || '—'}</span>
+            <span class="r-name">${p.nome}</span>
+            ${p.under ? `<span class="under-badge">UNDER</span>` : ''}
+          </div>
+        `).join('')}
+      `;
+    }).join('');
+  }
+
+  function cleanPlayerName(raw) {
+    return String(raw || '').replace(/\((C|P)\)/gi, '').replace(/\s+/g, ' ').trim();
+  }
+
+  function getTeamTags(cName, oName) {
+    const cClean = cName.trim();
+    const oClean = oName.trim();
+    if (cClean.charAt(0).toUpperCase() === oClean.charAt(0).toUpperCase()) {
+      const fmt3 = s => s.charAt(0).toUpperCase() + s.slice(1, 3).toLowerCase();
+      return { casa: fmt3(cClean), ospite: fmt3(oClean) };
+    }
+    return { casa: cClean.charAt(0).toUpperCase(), ospite: oClean.charAt(0).toUpperCase() };
+  }
+
+  function buildTabellinoText() {
+    if (!currentData) return 'Dati partita in caricamento...';
+    const d = currentData;
+    const cName = (d.casa?.nome || 'CASA').toUpperCase();
+    const oName = (d.ospite?.nome || 'MANFREDONIA').toUpperCase();
+    const tags = getTeamTags(cName, oName);
+    const isStarted = d.stato && d.stato !== 'PRE-PARTITA';
+    const events = d.riassunto || [];
+
+    const getSubsInfo = (side) => {
+      const map = {};
+      const subbedInList = [];
+
+      events.filter(e => e.tipo === 'cambio' && e.squadra === side).forEach(e => {
+        const minLabel = `${String(e.min || '').replace(/'/g, '')}'${e.tempo === 2 ? 'st' : 'pt'}`;
+        const txt = String(e.testo || '');
+        const extra = String(e.extra || '');
+        let outName = '', inName = '';
+
+        if (/per\s+/i.test(txt)) {
+          const parts = txt.split(/per\s+/i);
+          inName = cleanPlayerName(parts[0]);
+          outName = cleanPlayerName(parts[1]);
+        } else if (extra) {
+          inName = cleanPlayerName(txt);
+          outName = cleanPlayerName(extra.replace(/^(esce|per|out)[:\s]*/i, ''));
+        } else {
+          inName = cleanPlayerName(txt);
+        }
+
+        if (inName) subbedInList.push(inName.toLowerCase());
+        if (outName) {
+          map[outName.toLowerCase()] = `(${minLabel} ${inName})`;
+        }
+      });
+
+      return { map, subbedInList };
+    };
+
+    const subsCasa = getSubsInfo('casa');
+    const subsOspite = getSubsInfo('ospite');
+
+    const formatLineup = (titolari, panchina, coach, subsInfo, teamLabel) => {
+      const titStr = (titolari || []).map(p => {
+        const name = cleanPlayerName(p.nome);
+        const subNote = subsInfo.map[name.toLowerCase()] || Object.entries(subsInfo.map).find(([k]) => name.toLowerCase().includes(k) || k.includes(name.toLowerCase()))?.[1] || '';
+        return subNote ? `${name} ${subNote}` : name;
+      }).join(', ');
+
+      const remainingBench = (panchina || []).filter(p => {
+        const bName = cleanPlayerName(p.nome).toLowerCase();
+        return !subsInfo.subbedInList.some(inN => inN === bName || bName.includes(inN) || inN.includes(bName));
+      });
+
+      const panStr = remainingBench.map(p => cleanPlayerName(p.nome)).join(', ');
+      let line = `${teamLabel}: ${titStr || '-'}.`;
+      if (panStr) line += ` A disposizione: ${panStr}.`;
+      if (coach) line += ` Allenatore: ${coach}`;
+      return line;
+    };
+
+    const lines = [];
+    lines.push(isStarted ? `${cName} - ${oName} ${d.casa?.gol ?? 0}-${d.ospite?.gol ?? 0}` : `${cName} - ${oName}`);
+    lines.push('');
+    lines.push(formatLineup(d.formazioni?.casaTitolari, d.formazioni?.casaPanchina, d.casa?.allenatore, subsCasa, cName));
+    lines.push('');
+    lines.push(formatLineup(d.formazioni?.ospiteTitolari, d.formazioni?.ospitePanchina, d.ospite?.allenatore, subsOspite, oName));
+
+    const goals = events.filter(e => e.tipo === 'gol' || e.tipo === 'autogol').sort((a, b) => {
+      if (a.tempo !== b.tempo) return a.tempo - b.tempo;
+      return parseMinuteSortValue(a.min) - parseMinuteSortValue(b.min);
+    });
+    if (goals.length) {
+      const fmtGoal = g => {
+        const tag = g.squadra === 'casa' ? tags.casa : tags.ospite;
+        return `${String(g.min).replace(/'/g, '')}' ${cleanPlayerName(g.testo)}${g.tipo === 'autogol' ? ' (aut.)' : ''} (${tag})`;
+      };
+      const g1 = goals.filter(g => g.tempo === 1).map(fmtGoal);
+      const g2 = goals.filter(g => g.tempo === 2).map(fmtGoal);
+      let retiStr = 'Reti: ';
+      if (g1.length && g2.length) retiStr += `${g1.join(', ')}, st: ${g2.join(', ')}`;
+      else if (g1.length) retiStr += g1.join(', ');
+      else retiStr += `st: ${g2.join(', ')}`;
+      lines.push('');
+      lines.push(retiStr);
+    }
+
+    const yellows = events.filter(e => e.tipo === 'giallo').map(e => {
+      const tag = e.squadra === 'casa' ? tags.casa : tags.ospite;
+      return `${cleanPlayerName(e.testo)} (${tag})`;
+    });
+    if (yellows.length) {
+      lines.push('');
+      lines.push(`Ammoniti: ${yellows.join(', ')}`);
+    }
+
+    const reds = events.filter(e => e.tipo === 'rosso').map(e => {
+      const tag = e.squadra === 'casa' ? tags.casa : tags.ospite;
+      return `${cleanPlayerName(e.testo)} (${tag})`;
+    });
+    if (reds.length) {
+      lines.push('');
+      lines.push(`Espulsi: ${reds.join(', ')}`);
+    }
+
+    const cornerStat = (d.statistiche || []).find(s => s.label.toLowerCase().includes('angol'));
+    if (cornerStat && (parseInt(cornerStat.casa) > 0 || parseInt(cornerStat.ospite) > 0)) {
+      lines.push('');
+      lines.push(`Angoli: ${cornerStat.casa}-${cornerStat.ospite}`);
+    }
+
+    const recParts = [];
+    if (savedRec1) recParts.push(`${savedRec1}'pt`);
+    if (savedRec2) recParts.push(`${savedRec2}'st`);
+    if (!recParts.length && d.recupero) {
+      recParts.push(d.stato === '1° TEMPO' ? `${d.recupero}'pt` : `${d.recupero}'st`);
+    }
+    if (recParts.length) {
+      lines.push('');
+      lines.push(`Recupero: ${recParts.join(', ')}`);
+    }
+
+    const info = d.infoGara || {};
+    if (info.arbitro) {
+      lines.push('');
+      lines.push(`Arbitro: ${info.arbitro}`);
+    }
+    if (info.ass1 || info.ass2) {
+      lines.push('');
+      lines.push(`Assistenti: ${[info.ass1, info.ass2].filter(Boolean).join(' / ')}`);
+    }
+
+    return lines.join('\n');
+  }
+
+  function copyDistinta() {
+    const txt = buildTabellinoText();
+    navigator.clipboard.writeText(txt).then(() => {
+      const btn = document.getElementById('btnCopyDist');
+      btn.innerText = "✅ TABELLINO COPIATO NEGLI APPUNTI!";
+      setTimeout(() => btn.innerText = "📋 COPIA DISTINTA / TABELLINO", 2500);
+    });
+  }
+
   async function loadMatchData() {
     try {
       const res = await fetch(GIST_URL + "?t=" + Date.now());
       const data = await res.json();
       currentData = data;
+
+      if (data.recupero) {
+        if (data.stato === '1° TEMPO' || (data.timerBase && data.timerBase <= 45)) {
+          savedRec1 = String(data.recupero);
+        } else {
+          savedRec2 = String(data.recupero);
+        }
+      }
 
       document.getElementById('comp').innerText = data.competizione || '';
       document.getElementById('dateOra').innerText = data.dataOra || '';
